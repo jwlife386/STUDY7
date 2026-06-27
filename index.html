@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할일</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="header__title">할일</h1>
+      <div class="header__nav">
+        <button type="button" class="btn-nav" id="prevMonth" aria-label="이전 달">&#8249;</button>
+        <span class="header__month" id="monthLabel"></span>
+        <button type="button" class="btn-nav" id="nextMonth" aria-label="다음 달">&#8250;</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="calendar-section" aria-label="월간 캘린더">
+        <div class="calendar__weekdays">
+          <span>일</span>
+          <span>월</span>
+          <span>화</span>
+          <span>수</span>
+          <span>목</span>
+          <span>금</span>
+          <span>토</span>
+        </div>
+        <div class="calendar__grid" id="calendarGrid"></div>
+      </section>
+
+      <section class="todo-section" aria-label="할일 목록">
+        <h2 class="todo-section__date" id="selectedDateLabel"></h2>
+
+        <form class="todo-form" id="todoForm">
+          <div class="todo-form__row">
+            <label class="sr-only" for="todoTitle">할일 제목</label>
+            <input
+              type="text"
+              id="todoTitle"
+              class="todo-form__input"
+              placeholder="할일을 입력하세요"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <div class="todo-form__row todo-form__actions">
+            <label class="sr-only" for="todoPriority">우선순위</label>
+            <select id="todoPriority" class="todo-form__select">
+              <option value="urgent">긴급</option>
+              <option value="important">중요</option>
+              <option value="normal" selected>보통</option>
+            </select>
+            <button type="submit" class="btn-add">추가</button>
+          </div>
+        </form>
+
+        <ul class="todo-list" id="todoList"></ul>
+        <p class="todo-empty" id="todoEmpty">할일이 없습니다</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
