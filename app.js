@@ -1,4 +1,27 @@
-const STORAGE_KEY = 'work-todos';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js';
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+} from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyCxyrXjwrb3-BMgibDk-3y5mTAcK64lOpw',
+  authDomain: 'study7-955e9.firebaseapp.com',
+  projectId: 'study7-955e9',
+  storageBucket: 'study7-955e9.firebasestorage.app',
+  messagingSenderId: '263572744416',
+  appId: '1:263572744416:web:0e4dae619351112c5e0885',
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const todosRef = collection(db, 'todos');
+
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const PRIORITY_LABELS = {
   urgent: '긴급',
@@ -12,7 +35,7 @@ today.setHours(0, 0, 0, 0);
 let currentYear = today.getFullYear();
 let currentMonth = today.getMonth();
 let selectedDate = formatDate(today);
-let todos = loadTodos();
+let todos = [];
 
 const monthLabel = document.getElementById('monthLabel');
 const calendarGrid = document.getElementById('calendarGrid');
@@ -36,19 +59,6 @@ function formatDate(date) {
 function parseDate(str) {
   const [y, m, d] = str.split('-').map(Number);
   return new Date(y, m - 1, d);
-}
-
-function loadTodos() {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveTodos() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
 function getTodosForDate(dateStr) {
@@ -170,38 +180,60 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-function addTodo(title, priority) {
-  todos.push({
-    id: crypto.randomUUID(),
-    date: selectedDate,
-    title: title.trim(),
-    priority,
-    completed: false,
-    createdAt: Date.now(),
-  });
-  saveTodos();
-  render();
-}
-
-function toggleTodo(id) {
-  const todo = todos.find((t) => t.id === id);
-  if (todo) {
-    todo.completed = !todo.completed;
-    saveTodos();
-    render();
+async function addTodo(title, priority) {
+  const id = crypto.randomUUID();
+  try {
+    await setDoc(doc(db, 'todos', id), {
+      date: selectedDate,
+      title: title.trim(),
+      priority,
+      completed: false,
+      createdAt: Date.now(),
+    });
+  } catch (err) {
+    console.error('할일 추가 실패:', err);
+    alert('할일을 저장하지 못했습니다. 다시 시도해 주세요.');
   }
 }
 
-function deleteTodo(id) {
-  todos = todos.filter((t) => t.id !== id);
-  saveTodos();
-  render();
+async function toggleTodo(id) {
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return;
+  try {
+    await updateDoc(doc(db, 'todos', id), { completed: !todo.completed });
+  } catch (err) {
+    console.error('할일 수정 실패:', err);
+    alert('할일 상태를 변경하지 못했습니다. 다시 시도해 주세요.');
+  }
+}
+
+async function deleteTodo(id) {
+  try {
+    await deleteDoc(doc(db, 'todos', id));
+  } catch (err) {
+    console.error('할일 삭제 실패:', err);
+    alert('할일을 삭제하지 못했습니다. 다시 시도해 주세요.');
+  }
 }
 
 function render() {
   renderCalendar();
   renderSelectedDateLabel();
   renderTodoList();
+}
+
+function subscribeTodos() {
+  onSnapshot(
+    todosRef,
+    (snapshot) => {
+      todos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    },
+    (err) => {
+      console.error('Firestore 연결 실패:', err);
+      alert('데이터를 불러오지 못했습니다. Firebase 설정을 확인해 주세요.');
+    }
+  );
 }
 
 prevMonthBtn.addEventListener('click', () => {
@@ -244,5 +276,4 @@ function updateClock() {
 
 updateClock();
 setInterval(updateClock, 1000);
-
-render();
+subscribeTodos();
