@@ -47,6 +47,18 @@ body {
   padding: 32px 20px 48px;
 }
 
+/* Clock */
+.clock {
+  display: block;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
+}
+
 /* Header */
 .header {
   display: flex;

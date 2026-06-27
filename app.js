@@ -24,6 +24,7 @@ const todoList = document.getElementById('todoList');
 const todoEmpty = document.getElementById('todoEmpty');
 const prevMonthBtn = document.getElementById('prevMonth');
 const nextMonthBtn = document.getElementById('nextMonth');
+const currentTimeEl = document.getElementById('currentTime');
 
 function formatDate(date) {
   const y = date.getFullYear();
@@ -229,5 +230,19 @@ todoForm.addEventListener('submit', (e) => {
   todoTitle.value = '';
   todoTitle.focus();
 });
+
+function updateClock() {
+  const now = new Date();
+  currentTimeEl.textContent = now.toLocaleTimeString('ko-KR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+  currentTimeEl.dateTime = now.toISOString();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
 
 render();
